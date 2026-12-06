@@ -41,6 +41,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: AGENTS.md templates match XVE starter's rule files
+        run: python3 tools/sync-agents-md.py
+
       # The checker follows the SHEBANG, not the extension. core-hud.sh is
       # #!/usr/bin/env bash and uses process substitution, which is valid bash
       # and a syntax error under `sh -n`; checking every .sh with sh rejects a
