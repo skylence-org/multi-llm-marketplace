@@ -1,6 +1,6 @@
 ---
 name: doctor-skill
-description: Read-only health check of the core-claude install. Proves the judge gate is live by running it, checks the plugin is enabled, flags legacy copy-based hook wiring that would double-fire, reports the judge-rules overlay, checks statusline drift and CLAUDE.md guidelines sync, and compares the version stamp. Run /core-claude:doctor when hooks look inert, after a plugin update, or on a machine you don't trust. Writes nothing.
+description: Read-only health check of the core-claude install. Proves the judge gate is live by running it, checks the plugin is enabled, flags legacy copy-based hook wiring that would double-fire, reports the judge-rules overlay, flags a leftover core-hud statusLine, checks CLAUDE.md guidelines sync, and compares the version stamp. Run /core-claude:doctor when hooks look inert, after a plugin update, or on a machine you don't trust. Writes nothing.
 ---
 
 # /core-claude:doctor
@@ -66,13 +66,9 @@ else
   [ -n "$both" ] && echo "overlay: disabled AND overridden, where disable wins so the patch is dead: $both"
 fi
 
-echo '== statusline (the one file still copied) =='
-if [ ! -f ~/.claude/core-hud.sh ]; then echo 'core-hud.sh: MISSING, run /core-claude:setup'
-elif diff -q "$P/statusline/core-hud.sh" ~/.claude/core-hud.sh >/dev/null 2>&1; then echo 'core-hud.sh: in sync'
-else echo 'core-hud.sh: DRIFT vs the plugin. Diff before re-running setup (statuslines are often customized deliberately)'
-fi
+echo '== statusline (none ships; the HUD is claudecodemonitor-hud-mod) =='
 jq -e '.statusLine.command // "" | test("core-hud")' "$S" >/dev/null 2>&1 \
-  && echo 'core-hud (statusLine): wired' || echo 'core-hud (statusLine): NOT WIRED'
+  && echo 'statusLine: still runs the retired core-hud.sh; re-run /core-claude:setup to drop it' || echo 'statusLine: no core-hud wiring (fine)'
 jq -e '.permissions.defaultMode == "bypassPermissions"' "$S" >/dev/null 2>&1 \
   && echo 'bypassPermissions: on (the gate probe above is what makes this survivable)' \
   || echo 'bypassPermissions: off (posture not applied)'
