@@ -52,11 +52,12 @@ plugin's manifest, not in this README.
   replacer, and org-audit skills, plus the Solo MCP server, the build-slot
   compile serializer, the ghost-probe no-fusion classifier, and the four
   session-discipline hooks.
-- `herdr-agent-org-claude`: the same agent-org stack on the Herdr multiplexer.
-  Orchestrator, planner, herdr-worker, replacer, org-audit, and a herdr control
-  skill, plus the filesystem board CLI, dispatch-worker, build-slot,
-  ghost-probe, and four session-discipline hooks. No Solo MCP; requires
-  `HERDR_ENV=1`.
+- `herdr-agent-org`: the same agent-org stack on the Herdr multiplexer, with Jev
+  at dispatch and accept. Installed from
+  [skylence-org/rust-binary-org-relay](https://github.com/skylence-org/rust-binary-org-relay)
+  (`dist` branch: the plugin plus prebuilt org-relay binaries); the org-relay
+  daemon serves its role skills over MCP. Replaces `herdr-agent-org-claude`.
+  Requires `HERDR_ENV=1`.
 - `laravel-livewire-filament-claude`: Laravel / Livewire / Filament development
   plugin. Conduct-layer blueprint skills (laravel, livewire, filament) ship
   now; reference skills, commands, and agents land in later versions.
@@ -105,7 +106,7 @@ For install commands, use the full qualifier: `...@skylence-org/multi-llm-market
 # Solo substrate (board/PTY via Solo MCP):
 /plugin install soloterm-agent-org@multi-llm-marketplace
 # OR Herdr substrate (real panes; requires herdr + HERDR_ENV=1):
-/plugin install herdr-agent-org-claude@multi-llm-marketplace
+/plugin install herdr-agent-org@multi-llm-marketplace
 ```
 
 **Codex / Antigravity:** add this repo as a plugin source for the agent, then

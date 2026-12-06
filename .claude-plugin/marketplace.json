@@ -19,7 +19,7 @@
     },
     {
       "name": "soloterm-agent-org",
-      "description": "Skylence agent-org v2 in a box (operator redesign 2026-06-10). Bundles the Solo MCP server (board/PTY/timer substrate every role needs) plus 5 role skills: orchestrator, planner (machine-wide singleton on the strongest model at max effort, plans grounded in the skybox code graph: epics, child issues, dispatch-ready briefs, blocker graph), solo-worker, replacer, org-audit \u2014 plus peer-orchestrator coordination doctrine. 3 session-discipline hooks: org-lane-mark (PreToolUse marker on Solo spawn/timer tools), org-conduct-refresh (SessionStart post-compaction re-injection of the role-skill re-read order \u2014 summaries keep facts, not conduct), org-stop-gate (Stop gate blocking a marked session's first stop with the anti-idle checklist). Includes build-slot compile serializer, ghost-probe PTY check (no-fusion law), and the Codex-side conduct pack.",
+      "description": "Skylence agent-org v2 in a box (operator redesign 2026-06-10). Bundles the Solo MCP server (board/PTY/timer substrate every role needs) plus 5 role skills: orchestrator, planner (machine-wide singleton on the strongest model at max effort, plans grounded in the skybox code graph: epics, child issues, dispatch-ready briefs, blocker graph), solo-worker, replacer, org-audit — plus peer-orchestrator coordination doctrine. 3 session-discipline hooks: org-lane-mark (PreToolUse marker on Solo spawn/timer tools), org-conduct-refresh (SessionStart post-compaction re-injection of the role-skill re-read order — summaries keep facts, not conduct), org-stop-gate (Stop gate blocking a marked session's first stop with the anti-idle checklist). Includes build-slot compile serializer, ghost-probe PTY check (no-fusion law), and the Codex-side conduct pack.",
       "source": {
         "source": "git-subdir",
         "url": "skylence-org/multi-llm-marketplace",
@@ -29,15 +29,14 @@
       "homepage": "https://github.com/skylence-org/multi-llm-marketplace"
     },
     {
-      "name": "herdr-agent-org-claude",
-      "description": "The Skylence agent-org on the Herdr agent multiplexer instead of Solo. Five role skills (orchestrator, herdr-worker, replacer, org-audit, and a herdr control surface) over a filesystem board CLI, so no MCP server is required: workers are real Herdr panes started with `herdr agent start`, steered with `herdr agent prompt`, and watched by the org-waker herdr plugin (event-driven rings; herdr-plugins/org-waker in this repo) with one-shot `herdr agent wait` as fallback. The orchestrator self-plans: no planner agent exists in this org. Ships dispatch-worker, waker-ctl, the build-slot compile serializer, the ghost-probe no-fusion classifier, and three session-discipline hooks (org-lane-mark, org-stop-gate anti-idle with an evidence-based premise and sweep settling, org-conduct-refresh post-compaction). The board trail is the record rather than pane output. Requires herdr >= 0.7 and HERDR_ENV=1.",
+      "name": "herdr-agent-org",
+      "description": "The Skylence agent-org on the Herdr multiplexer, with Jev at dispatch (tier gauge) and accept (review gate). Same plugin as claudecode-jev-marketplace: installed from skylence-org/rust-binary-org-relay (dist branch: plugin + prebuilt org-relay binaries). The role skills (herdr-orchestrator, herdr-worker, herdr-replacer, architect, herdr-fleet, herdr-control, herdr-org-audit) are served by the org-relay daemon over MCP; herdr-setup installs it. Requires herdr >= 0.7 and HERDR_ENV=1. Replaces herdr-agent-org-claude 2.4.1.",
       "source": {
-        "source": "git-subdir",
-        "url": "skylence-org/multi-llm-marketplace",
-        "path": "plugins/herdr-agent-org-claude",
-        "ref": "main"
+        "source": "github",
+        "repo": "skylence-org/rust-binary-org-relay",
+        "ref": "dist"
       },
-      "homepage": "https://github.com/skylence-org/multi-llm-marketplace"
+      "homepage": "https://github.com/skylence-org/rust-binary-org-relay"
     },
     {
       "name": "laravel-livewire-filament-claude",

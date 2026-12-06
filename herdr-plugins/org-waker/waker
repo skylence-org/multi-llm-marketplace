@@ -397,7 +397,7 @@ send_prompt() {
 }
 
 # --- runtime acknowledgment (receiver-side hook, 0.7.0) --------------------
-# The herdr-agent-org-claude plugin installs a UserPromptSubmit hook
+# The herdr-agent-org plugin installs a UserPromptSubmit hook
 # (hooks/org-ack-submit.sh) in every Claude session on the box: the moment a
 # [RING g*] / [DOORBELL] prompt actually BECOMES A TURN in the receiving
 # session, the hook writes acks/<sha256(prompt)>.ack under this plugin's

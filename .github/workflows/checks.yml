@@ -21,28 +21,24 @@ jobs:
         run: |
           python3 tools/soloterm-skills/sync-skills.py
           git diff --exit-code
+      # The claude member lives in skylence-org/rust-binary-org-relay; check out
+      # the release relay-ctl pins.
       - name: herdr skill pairs parity
-        run: sh tools/herdr-skills/check-parity.sh
-      - name: conduct harness self-test (stubbed, no LLM call)
-        run: sh plugins/herdr-agent-org-claude/tests/conduct/run-conduct.sh --self-test
+        run: |
+          v=$(sed -n 's/^RELAY_VERSION=//p' herdr-plugins/org-relay/relay-ctl)
+          git clone -q --depth 1 -b "v$v" https://github.com/skylence-org/rust-binary-org-relay "$RUNNER_TEMP/org-relay"
+          ORG_RELAY_SRC="$RUNNER_TEMP/org-relay" sh tools/herdr-skills/check-parity.sh
 
-  # The org-relay daemon is the org's message bus; a red crate here means the
-  # wake plane ships broken. Ubuntu is fine: rusqlite bundles sqlite and rmcp
-  # is platform-neutral; the macOS-only nuances (launchd, nudge-deliver) are
-  # shell, covered by the syntax job and the classify test below.
+  # The org-relay daemon is built, tested and released in
+  # skylence-org/rust-binary-org-relay; relay-ctl here downloads the pinned
+  # release (same file as claudecode-jev-marketplace). These are its shell suites.
   org-relay:
-    name: org-relay build + tests
+    name: org-relay plugin tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: cargo test
-        run: cargo test --manifest-path herdr-plugins/org-relay/Cargo.toml
-      - name: nudge-deliver classify suite
-        run: sh herdr-plugins/org-relay/test/nudge_deliver_classify.sh
-      - name: concurrency smoke (parallel awaits, fan-out, burst, consume race)
-        run: |
-          cargo build --manifest-path herdr-plugins/org-relay/Cargo.toml
-          sh herdr-plugins/org-relay/test/concurrency_smoke.sh
+      - name: relay-ctl and nudge-deliver suites
+        run: for t in herdr-plugins/org-relay/test/*.sh; do sh "$t" || exit 1; done
 
   # macOS on purpose. The judge-hook suite is only ever verified on the platform
   # it ships to, and it leans on BSD/GNU fallbacks (stat -f vs -c, base64 -D vs

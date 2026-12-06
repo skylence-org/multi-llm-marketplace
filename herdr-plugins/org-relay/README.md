@@ -7,12 +7,32 @@ orchestrator's turn (operator prompts queued behind a listener that re-armed
 every 50s) and still died with every turn end. The wake plane is TASK-DRIVEN
 as of 1.0.
 
+**Source:** the Rust daemon lives in
+[skylence-org/rust-binary-org-relay](https://github.com/skylence-org/rust-binary-org-relay)
+(moved out of this directory with its history). This directory is the herdr
+plugin only: `herdr-plugin.toml`, `relay-ctl`, `nudge-deliver` and the shell
+suites. `relay-ctl` pins `RELAY_VERSION`, downloads that release's binary for
+the platform (macOS or Linux, arm64 or x64) into `bin/`, and verifies it
+against the release's `SHA256SUMS`. `tools/check-parity.sh` keeps
+`RELAY_VERSION` and `herdr-plugin.toml` on the same version. To ship a new
+daemon: release it in that repo, then bump both here.
+
+**Install:** `sh relay-ctl install-daemon` (no Rust toolchain needed).
+install-daemon fetches the pinned binary if absent, refuses a dirty build,
+copies it to a versioned slot under `~/.local/libexec/org-relay/`, repoints
+`current`, restarts launchd, and verifies the served sha. A local build:
+`ORG_RELAY_BIN=/path/to/target/release/org-relay sh relay-ctl install-daemon`.
+Then `sh relay-ctl status`: its first line names the build (`org-relay:
+build 1.5.0 sha <sha> built <ts> from <origin remote> <source dir>`); the
+same `build` object is in `relay_status` and `GET /status`.
+
 **Design (settled):** data plane = SQLite queue — ONE box-wide db for every
 org (`~/.config/herdr/org-relay/relay.db`, set as ORG_RELAY_DB by the launchd
 plist; the `$HERDR_ORG_ROOT/relay.db` fallback only applies to ad-hoc runs
 without that env), messages `{sender, to, lane, kind, body}`, explicit
 consume. Wake plane = **task-backed `relay_await`**, armed once with a LONG
-timeout as the LAST call of a turn:
+timeout as the LAST call of a turn — and ONLY while a message is expected; an
+idle role arms nothing and is woken by a native ping or the nudge net:
 
 - A client declaring the MCP tasks extension (`io.modelcontextprotocol/tasks`,
   SEP-2663) gets a **task handle back immediately** (`resultType: "task"`,
@@ -25,9 +45,13 @@ timeout as the LAST call of a turn:
   what `relay_status.awaiting` reports and what suppresses the nudge.
 
 Default `timeout_s` 1800 (max 3600); a timeout returns cleanly with
-`retry: true` — one re-arm per wake, never a loop. In-process `Notify` wakes
-a live awaiter the instant `relay_send` commits; a 2s poll covers writers
-that bypass the daemon.
+`retry: true` — one re-arm per wake while a message is still expected, never
+a loop. In-process `Notify` wakes a live awaiter the instant `relay_send`
+commits; a 2s poll covers writers that bypass the daemon. `relay_send` returns
+`{id, queued_for, live_await}`: `live_await` is the awaiter registry's answer
+at commit time; a sender that stays awake pings once only when it is false (or
+absent: an older daemon), a sender whose turn ends with the send (a worker's
+doorbell) pings once regardless.
 
 **Guide gate (1.0):** `relay_send / relay_inbox / relay_consume / relay_await`
 refuse until the session reads `relay://guide` (resources/read, or the
@@ -65,17 +89,36 @@ Client-side env worth exporting in org pane shells (Board bootstrap):
 idle-aborted before the harness backgrounds it.
 
 Tools: `relay_guide / relay_send / relay_inbox / relay_consume / relay_await /
-relay_status`, plus `relay_audit_tail / relay_observability_set /
+relay_status / relay_stats`, plus `relay_audit_tail / relay_observability_set /
 relay_observability_status` over the audit / access / nudge JSONL streams.
 
-Layout: `src/queue.rs` (data plane + awaiter registry + ack ledger),
-`src/server.rs` (rmcp handler + guide gate + SEP-2663 tasks), `src/guide.rs`
-(guide text + pinned refusal), `src/nudge.rs` (watchdog), `src/main.rs`
-(axum serve + /health + /status).
+**1.5.0 additions:**
 
-Status: 1.0.0 — compiled, `cargo test` green (gate transitions, pinned
-refusal text, nudge predicate incl. task-backed suppression, guide hash,
-tool-def deserialization), wire-smoked end to end (gate refusal → unlock →
-send → task handle → tasks/get result → gate re-arms for a fresh session →
-in-call timeout with retry:true). Deploy: `cargo build --release`, then re-run
-`sh relay-ctl install-daemon` so launchd runs the 1.0 binary.
+- `relay-ctl send --to <agent> --kind <kind> --body <text> [--sender <name>]
+  [--lane <slug>]`: the same enqueue as `relay_send`, over POST /send, so a
+  long job ends with `...; relay-ctl send --to <orch> --kind job --body "job
+  <id> rc=$?"` and wakes its orchestrator. Never a short-timeout await as a
+  timer.
+- `relay_await(after_id=N)`: wake only for ids above N, so queued messages
+  you cannot act on yet stay unconsumed (consume-after-acting holds) without
+  the await returning at once. Chosen over a `relay_defer(ids, reason)` tool:
+  stateless, no deadlines to expire, nothing for the nudge net to reconcile.
+- `relay_status` per queue: `oldest_ts`, `oldest_age_s`, `awaiting`,
+  `agent_live`, `last_seen_s` (in-memory, resets on restart), plus the
+  daemon's `build`. Orphans are removed by the operator only:
+  `relay-ctl purge --recipient <name> --older-than <N>s|m|h|d` lists, and
+  deletes only with `--delete` (exactly the listed ids; audited).
+- `relay_stats(agent?, since?)`: counts by kind, delivered vs consumed,
+  send-to-deliver / send-to-consume seconds (n, median, max). Delivery is a
+  new nullable `delivered_at` column (added on open when missing; a 1.4
+  daemon on the same db is unaffected), stamped when relay_inbox or a waking
+  relay_await first hands a row over.
+
+Layout: the daemon's source and its concurrency smoke are in
+rust-binary-org-relay. Here: `relay-ctl` (fetch, daemon control, `send`,
+`purge`), `nudge-deliver`, `test/` (nudge classify, relay-ctl send, purge and
+link suites).
+
+Status: 1.5.0 — gate: `cargo test` and the concurrency smoke in
+rust-binary-org-relay's CI and release workflow; the relay-ctl suites in this
+repo's checks.
