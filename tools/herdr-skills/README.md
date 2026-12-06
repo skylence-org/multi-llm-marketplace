@@ -1,8 +1,8 @@
 # herdr-skills
 
 Drift check for the `herdr-agent-org` (skills in skylence-org/rust-binary-org-relay; set ORG_RELAY_SRC) / `herdr-agent-org-grok` skill
-pairs. Unlike `tools/soloterm-skills` (one canonical source, generated
-copies), the two herdr variants are deliberate voice forks: claude carries the
+pairs. There is no single canonical source with generated copies: the two
+herdr variants are deliberate voice forks: claude carries the
 full prose, grok the condensed form, and both must stay self-contained and
 installable as-is. So instead of a byte diff, `check-parity.sh` verifies:
 

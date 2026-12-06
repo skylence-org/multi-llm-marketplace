@@ -10,19 +10,6 @@
 
 fail=0
 
-# The role skills are generated into four plugin variants from one source. The
-# failure this catches is not "forgot to copy": it is a diverged line edited
-# once per copy where every individual diff looked correct. A human cannot see
-# that in review; a hash can.
-if [ -f tools/soloterm-skills/sync-skills.py ]; then
-  if ! python3 tools/soloterm-skills/sync-skills.py --check >/dev/null 2>&1; then
-    echo "pre-commit: soloterm role skills have drifted from their source."
-    python3 tools/soloterm-skills/sync-skills.py --check 2>&1 | sed 's/^/  /'
-    echo "  fix: python3 tools/soloterm-skills/sync-skills.py   (then re-stage)"
-    fail=1
-  fi
-fi
-
 # The herdr role skills ship as deliberate claude/grok voice variants, so no
 # byte-level source of truth exists; parity of the LAW set and load-bearing
 # invariant phrases is checked instead. The failure this catches is one

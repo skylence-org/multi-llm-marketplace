@@ -1,8 +1,7 @@
 #!/bin/sh
 # check-parity: drift check for the herdr-agent-org claude/grok skill pairs.
 #
-# Unlike the soloterm role skills (one canonical source, byte-identical
-# copies), the two herdr variants are DELIBERATE voice forks: claude carries
+# The two herdr variants are DELIBERATE voice forks: claude carries
 # the full prose, grok the condensed form. A byte diff would always fail, so
 # this checks the two things that must never diverge:
 #   1. the LAW set in the orchestrators (same L-numbers, same titles), and

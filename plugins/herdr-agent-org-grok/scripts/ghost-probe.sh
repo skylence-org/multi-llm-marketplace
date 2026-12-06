@@ -12,15 +12,15 @@
 # ON HERDR, START WITH live, THEN probe. `herdr pane read` strips ANSI by
 # default and `--format ansi` keeps the styling, so BOTH sources still show a
 # ghost's text: there is no styling-stripped source that renders a ghost as an
-# empty prompt line. zero-touch therefore needs Solo's raw output (or an
-# equivalent) and will call a ghost TYPED without it. That errs toward refusing
+# empty prompt line. zero-touch therefore needs a styling-stripped raw
+# source and will call a ghost TYPED without it. That errs toward refusing
 # to send, which is safe but useless, so on a pure Herdr box the working
 # sequence is live (is the operator typing right now?) then probe.
 #
 # Subcommands:
 #   zero-touch --rendered FILE --raw FILE
 #       Step 1, no interaction, and only meaningful when the raw source strips a
-#       ghost's styling to an empty prompt line (Solo does; Herdr does not).
+#       ghost's styling to an empty prompt line (Herdr does not).
 #       Verdicts: EMPTY | GHOST | TYPED | AMBIGUOUS.
 #   probe --before FILE --after FILE [--sent]
 #       Deterministic ONLY when a probe space was actually delivered between

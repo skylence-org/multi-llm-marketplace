@@ -1,11 +1,11 @@
 # herdr-agent-org-grok
 
-Grok port of Skylence agent-org, running on **[Herdr](https://herdr.dev)** instead of Solo.
+Grok port of Skylence agent-org, running on **[Herdr](https://herdr.dev)**.
 
 Herdr is the agent multiplexer: real terminal panes, semantic agent state
 (`working` / `blocked` / `done` / `idle`), CLI + socket control so agents can
 orchestrate each other. This plugin maps the Skylence conductor/worker doctrine
-onto those primitives and a **filesystem board** (no Solo MCP).
+onto those primitives and a **filesystem board**.
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ onto those primitives and a **filesystem board** (no Solo MCP).
   - `board` — filesystem board (todos, comments, pads, blockers); `set-status` best-effort publishes lane status into the herdr sidebar pane (`pane report-metadata`), `ready` lists unblocked pending todos, `create --tags`/`list --tags` tag and filter todos, `query <text>` case-insensitively searches todo files, `list`/`ready`/`get` support `--json`, and every mutating command snapshots a best-effort silent git commit when git is available
   - `dispatch-worker` — split pane + `agent start` + pointer prompt (auto layout: below the orchestrator, then rightward, rows of at most 2; explicit `--direction` overrides); optional `--beat-note TEXT` is forwarded to waker registration so settle/block/death rings carry the orchestrator's beat script
   - `build-slot` — machine-wide compile serializer
-  - `ghost-probe.sh` — no-fusion input-line classifier (same recipe as Solo variant)
+  - `ghost-probe.sh` — no-fusion input-line classifier
   - `waker-ctl` — org-side client of the org-waker herdr plugin (register/unregister/list/drain/doctor)
 - **Hooks** (Grok lifecycle):
   - org-lane-mark (PreToolUse when shell runs `herdr agent start` / `dispatch-worker`)
@@ -53,21 +53,6 @@ export PATH="<plugin-root>/scripts:$PATH"   # board, dispatch-worker, waker-ctl
 board init my-feature
 grok   # or your preferred agent CLI as orchestrator
 ```
-
-## Solo vs Herdr substrate
-
-| Concern | soloterm-agent-org-grok | herdr-agent-org-grok |
-| --- | --- | --- |
-| Board / todos | Solo MCP todos/pads | Filesystem board (`scripts/board`) |
-| Worker PTYs | Solo spawn_process | `herdr pane split` + `agent start` |
-| Read / steer | get_process_output / send_input | `herdr agent read` / `agent prompt` |
-| Idle wake | Solo timer_fire_when_idle | org-waker ring (event-driven prompt); fallback `herdr agent wait` |
-| Agent state | Process status | Herdr semantic states + sidebar |
-| MCP required | Solo stdio MCP | None (CLI only) |
-| Run location | Any terminal Solo manages | **Must** be `HERDR_ENV=1` |
-
-Doctrine (LAWS, compile monopoly, no-fusion, verify-before-accept, MCP-first
-lane trees) is shared with the Solo siblings; only the control plane changes.
 
 ## Typical flow
 

@@ -13,8 +13,8 @@
 # stop_hook_active flag caps it at one nudge per turn, never a loop. Fails *open*
 # on any infrastructure error (missing jq/claude, timeout, unreadable transcript).
 #
-# Skipped entirely in Solo agent-org sessions (SOLO_PROCESS_ID set, or the
-# org-lane-mark flag file exists): org roles stop constantly, their milestone
+# Skipped entirely in agent-org sessions (the org-lane-mark flag file
+# exists): org roles stop constantly, their milestone
 # prose is hedge-shaped, and they answer to the org's own stop discipline —
 # spawning a judge per stop there is pure RAM burn. Also skipped when kernel
 # memory pressure is CRITICAL (macOS level 4).
@@ -29,7 +29,6 @@ ACTIVE=$(echo "$INPUT" | jq -r '.stop_hook_active // false')
 [ "$ACTIVE" = "true" ] && exit 0
 
 # Org sessions have their own stop discipline; stay out of their way.
-[ -n "${SOLO_PROCESS_ID:-}" ] && exit 0
 SID=$(echo "$INPUT" | jq -r '.session_id // empty')
 if [ -n "$SID" ] && [ -f "/tmp/claude-org-lanes-$SID" ]; then exit 0; fi
 

@@ -11,15 +11,12 @@ Owner: Skylence (github.com/skylence-org).
 
 ## What's in here
 
-Two agent-org substrates ship here:
-
-- **Solo** (`soloterm-agent-org-*`): board / PTY / timer via Solo MCP. An
-  orchestrator dispatches; planner, solo-worker, replacer, and org-audit fill
-  the roles. build-slot provides the machine-wide compile gate.
-- **Herdr** (`herdr-agent-org-*`): same doctrine on the
-  [Herdr](https://herdr.dev) agent multiplexer, meaning real panes, semantic
-  agent state, and CLI control. Filesystem board instead of Solo todos; no Solo
-  MCP required. Requires agents to run with `HERDR_ENV=1`.
+The agent org runs on **Herdr** (`herdr-agent-org-*`): the
+[Herdr](https://herdr.dev) agent multiplexer, meaning real panes, semantic
+agent state, and CLI control, with a filesystem board. An orchestrator
+dispatches; workers, replacers, and org-audit fill the roles. build-slot
+provides the machine-wide compile gate. Requires agents to run with
+`HERDR_ENV=1`.
 
 The core plugins install each agent's baseline: judge-hook (rules engine),
 writing-guard, research-nudge, and the shared guidelines.
@@ -36,9 +33,6 @@ plugin's manifest, not in this README.
   Includes native PreToolUse judge-hook, writing-guard, research-nudge.
   `/core-grok:doctor` audits the install (rules, guidelines, version, hooks).
   Uses Grok hook contract + `grok -p` escalation.
-- `soloterm-agent-org-grok`: Full agent-org stack on Solo. Orchestrator, planner,
-  solo-worker, replacer, org-audit. Bundles Solo MCP, build-slot, ghost-probe,
-  and Grok-adapted discipline hooks.
 - `herdr-agent-org-grok`: Full agent-org stack on Herdr. Orchestrator, planner,
   herdr-worker, replacer, org-audit + herdr skill; filesystem board CLI;
   dispatch-worker; build-slot; ghost-probe; Grok discipline hooks.
@@ -48,11 +42,7 @@ plugin's manifest, not in this README.
 - `core-claude`: opinionated Claude Code baseline. `/core-claude:setup` installs
   the judge-hook rules engine, the writing-guard, the core-hud statusline, and
   the CLAUDE.md guidelines.
-- `soloterm-agent-org`: the agent-org stack. Orchestrator, planner, solo-worker,
-  replacer, and org-audit skills, plus the Solo MCP server, the build-slot
-  compile serializer, the ghost-probe no-fusion classifier, and the four
-  session-discipline hooks.
-- `herdr-agent-org`: the same agent-org stack on the Herdr multiplexer, with Jev
+- `herdr-agent-org`: the agent-org stack on the Herdr multiplexer, with Jev
   at dispatch and accept. Installed from
   [skylence-org/rust-binary-org-relay](https://github.com/skylence-org/rust-binary-org-relay)
   (`dist` branch: the plugin plus prebuilt org-relay binaries); the org-relay
@@ -65,8 +55,6 @@ plugin's manifest, not in this README.
 **Codex and Antigravity** (`.agents/plugins/marketplace.json`):
 
 - `core-codex`, `core-antigravity`: the core baseline for each CLI.
-- `soloterm-agent-org-codex`, `soloterm-agent-org-antigravity`: the agent-org
-  stack for each CLI, kept in doctrinal sync with the other variants.
 
 ## Install
 
@@ -76,9 +64,7 @@ plugin's manifest, not in this README.
 grok plugin marketplace add skylence-org/multi-llm-marketplace
 grok plugin marketplace update multi-llm-marketplace
 grok plugin install core-grok@skylence-org/multi-llm-marketplace --trust
-# Solo substrate (board/PTY via Solo MCP):
-grok plugin install soloterm-agent-org-grok@skylence-org/multi-llm-marketplace --trust
-# OR Herdr substrate (real panes; requires herdr + HERDR_ENV=1):
+# Herdr agent org (real panes; requires herdr + HERDR_ENV=1):
 grok plugin install herdr-agent-org-grok@skylence-org/multi-llm-marketplace --trust
 ```
 
@@ -103,19 +89,17 @@ For install commands, use the full qualifier: `...@skylence-org/multi-llm-market
 ```
 /plugin marketplace add skylence-org/multi-llm-marketplace
 /plugin install core-claude@multi-llm-marketplace
-# Solo substrate (board/PTY via Solo MCP):
-/plugin install soloterm-agent-org@multi-llm-marketplace
-# OR Herdr substrate (real panes; requires herdr + HERDR_ENV=1):
+# Herdr agent org (real panes; requires herdr + HERDR_ENV=1):
 /plugin install herdr-agent-org@multi-llm-marketplace
 ```
 
 **Codex / Antigravity:** add this repo as a plugin source for the agent, then
-install the matching `-codex` or `-antigravity` variant. The offerings for those
+install the matching `core-codex` or `core-antigravity` plugin. The offerings for those
 CLIs are declared in `.agents/plugins/marketplace.json`.
 
 ## Keeping variants in sync
 
-All agent-org variants (grok, claude, codex, antigravity) share one body of doctrine
+The agent-org variants (grok, claude) share one body of doctrine
 in the skills/. A change to conduct or the shared playbooks lands across the
 trees on the next release of each variant.
 
@@ -126,9 +110,8 @@ trees on the next release of each variant.
 ```bash
 grok plugin list
 grok plugin details core-grok
-grok plugin details soloterm-agent-org-grok
 grok plugin details herdr-agent-org-grok
-grok inspect | grep -E '(core-grok|soloterm-agent-org-grok|herdr-agent-org-grok|solo|herdr)'
+grok inspect | grep -E '(core-grok|herdr-agent-org-grok|herdr)'
 /core-grok:setup
 /core-grok:doctor
 ```
