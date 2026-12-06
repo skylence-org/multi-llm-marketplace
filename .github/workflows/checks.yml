@@ -23,6 +23,9 @@ jobs:
           git clone -q --depth 1 -b "v$v" https://github.com/skylence-org/rust-binary-org-relay "$RUNNER_TEMP/org-relay"
           ORG_RELAY_SRC="$RUNNER_TEMP/org-relay" sh tools/herdr-skills/check-parity.sh
 
+      - name: guidelines match XVE starter's rule files
+        run: python3 tools/sync-guidelines.py plugins/core-claude/templates/claude-md.md
+
   # The org-relay daemon is built, tested and released in
   # skylence-org/rust-binary-org-relay; relay-ctl here downloads the pinned
   # release (same file as claudecode-jev-marketplace). These are its shell suites.
