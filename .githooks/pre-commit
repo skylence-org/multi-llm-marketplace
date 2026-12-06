@@ -28,7 +28,7 @@ fi
 # invariant phrases is checked instead. The failure this catches is one
 # variant updated and its sibling forgotten (marketplace#37's read-source
 # contradiction was exactly this class).
-if [ -f tools/herdr-skills/check-parity.sh ]; then
+if [ -f tools/herdr-skills/check-parity.sh ] && [ -n "${ORG_RELAY_SRC:-}" ]; then  # CI always runs it
   if ! sh tools/herdr-skills/check-parity.sh >/dev/null 2>&1; then
     echo "pre-commit: herdr skill pairs have drifted (laws or invariants)."
     sh tools/herdr-skills/check-parity.sh 2>&1 | sed 's/^/  /'

@@ -15,21 +15,27 @@
 set -u
 
 cd "$(dirname "$0")/../.." || exit 1
-C=plugins/herdr-agent-org-claude
+# The claude member (herdr-agent-org) lives in skylence-org/rust-binary-org-relay:
+# plugin/ is the Claude plugin, skills/ the role skills its binary serves over
+# MCP (dirs named after the frontmatter name). CI checks out the release
+# herdr-plugins/org-relay/relay-ctl pins; locally pass ORG_RELAY_SRC=<checkout>.
+RS=${ORG_RELAY_SRC:?set ORG_RELAY_SRC to a rust-binary-org-relay checkout}
+C=$RS/plugin
+csk() { case $1 in orchestrator|replacer|org-audit|fleet) echo "$RS/skills/herdr-$1/SKILL.md" ;; herdr) echo "$RS/skills/herdr-control/SKILL.md" ;; herdr-setup) echo "$C/skills/herdr-setup/SKILL.md" ;; *) echo "$RS/skills/$1/SKILL.md" ;; esac; }
 G=plugins/herdr-agent-org-grok
 fail=0
 err() { echo "herdr-parity: $*"; fail=1; }
 
 for s in orchestrator herdr-worker replacer org-audit herdr; do
-  [ -f "$C/skills/$s/SKILL.md" ] || err "missing $C/skills/$s/SKILL.md"
+  [ -f "$(csk $s)" ] || err "missing $(csk $s)"
   [ -f "$G/skills/$s/SKILL.md" ] || err "missing $G/skills/$s/SKILL.md"
 done
 [ "$fail" = 0 ] || { echo "herdr-parity: FAILED (missing files)"; exit 1; }
 
-# Shared-mechanism twins must stay byte-identical (lore mark 106): these three
-# are the same file in both plugins on purpose. dispatch-worker and board are
-# DELIBERATE forks (kind defaults, plugin-root lookup) and stay excluded.
-for f in scripts/build-slot scripts/ghost-probe.sh scripts/waker-ctl; do
+# Shared-mechanism twins must stay byte-identical (lore mark 106). build-slot
+# and ghost-probe.sh diverged when the claude member took the Jev fork
+# (claudecode-jev-marketplace); waker-ctl is still the same file.
+for f in scripts/waker-ctl; do
   cmp -s "$C/$f" "$G/$f" || err "twin scripts diverged: $f (must be byte-identical)"
 done
 
@@ -38,8 +44,10 @@ done
 laws() {
   awk -F'\\.\\*\\*' '/^- \*\*L[0-9]+ /{ sub(/^- \*\*/, "", $1); print $1 }' "$1"
 }
-cl=$(laws "$C/skills/orchestrator/SKILL.md")
-gl=$(laws "$G/skills/orchestrator/SKILL.md")
+# Known divergence: the Jev fork rewrote L11 (NO COMPOSER, EVER) where grok
+# keeps SEND SAFETY; the L-number still matches, the title is excluded.
+cl=$(laws "$(csk orchestrator)" | sed 's/^L11 .*/L11/')
+gl=$(laws "$G/skills/orchestrator/SKILL.md" | sed 's/^L11 .*/L11/')
 if [ "$cl" != "$gl" ]; then
   err "orchestrator LAW sets differ (number + title must match):"
   a=$(mktemp "${TMPDIR:-/tmp}/herdr-parity.XXXXXX")
@@ -59,7 +67,7 @@ need() {
 }
 both() {
   s=$1; shift
-  need "$C/skills/$s/SKILL.md" "$@"
+  need "$(csk $s)" "$@"
   need "$G/skills/$s/SKILL.md" "$@"
 }
 
@@ -118,9 +126,10 @@ both org-audit \
   "contract, not a menu" \
   "waker-ctl list" \
   "CONTRACT:"
+# ghost-probe: grok only (the Jev fork dropped it from herdr-control).
 both herdr \
-  "ghost-probe" \
   "HERDR_ENV"
+need "$G/skills/herdr/SKILL.md" "ghost-probe"
 
 need "$C/hooks/hooks.json" "UserPromptSubmit" "org-ack-submit" "startup|resume"
 need "$G/hooks/hooks.json" "startup|resume"
@@ -129,16 +138,16 @@ need "$G/hooks/hooks.json" "startup|resume"
 # template, and the native ping plane — SendMessage/ListAgents exist only in
 # Claude Code, so no grok equivalent): these bind the claude side alone —
 # promoting one into `both` means porting the mechanism first, not the prose.
-need "$C/skills/orchestrator/SKILL.md" "PLAN MODE" "--advisor opus" \
+need "$(csk orchestrator)" "PLAN MODE" "--advisor opus" \
   "THE NATIVE PING" "NATIVE-ADDRESS HANDSHAKE" "PING FOLLOW-UP" "ListAgents"
-need "$C/skills/herdr-worker/SKILL.md" "INBOUND PINGS" "PING FOLLOW-UP"
-need "$C/skills/herdr-setup/SKILL.md" "S2c" "crossSessionInbound" "PING_OK"
-need "$C/skills/architect/SKILL.md" "TRANSCRIPTION-GRADE" "DRY-READ-CLEAN" "blueprint" "Base: <repo>@"
+need "$(csk herdr-worker)" "INBOUND PINGS" "PING FOLLOW-UP"
+need "$(csk herdr-setup)" "S2c" "crossSessionInbound" "PING_OK"
+need "$(csk architect)" "TRANSCRIPTION-GRADE" "DRY-READ-CLEAN" "blueprint" "Base: <repo>@"
 need "$C/templates/reviewer-brief.md" "READY:" "CANNOT-VERIFY"
 need "$C/scripts/dispatch-worker" "ADVISOR_UP"
 need "$C/scripts/conduct" "opusplan"
 need "$C/scripts/orgclaude" "DEPRECATED shim"
-need "$C/skills/fleet/SKILL.md" "ORGS, not lanes" "REPORT-BACK CONTRACT" "board_deleted:false" "NOTHING TO DO IS NOT A QUESTION" "NATIVE PING"
+need "$(csk fleet)" "ORGS, not lanes" "REPORT-BACK CONTRACT" "board_deleted:false" "NOTHING TO DO IS NOT A QUESTION" "NATIVE PING"
 need "$C/scripts/fleet-ctl" "board_is_empty" "already_running"
 need "$C/scripts/doorbell" "runtime" "acks"
 need "$C/hooks/org-ack-submit.sh" "UserPromptSubmit" "acks"
