@@ -40,8 +40,10 @@ plugin's manifest, not in this README.
 **Claude Code** (`.claude-plugin/marketplace.json`):
 
 - `core-claude`: opinionated Claude Code baseline. `/core-claude:setup` installs
-  the judge-hook rules engine, the writing-guard, the core-hud statusline, and
-  the CLAUDE.md guidelines.
+  the judge-hook rules engine, the writing-guard, and the CLAUDE.md guidelines.
+- `claudecodemonitor-hud-mod`: the HUD band above the prompt (model, effort,
+  advisor, branch, context against the auto-compact window). Listed by
+  reference to XVE-BV/claude-marketplace, where the one copy lives.
 - `herdr-agent-org`: the agent-org stack on the Herdr multiplexer, with Jev
   at dispatch and accept. Installed from
   [skylence-org/rust-binary-org-relay](https://github.com/skylence-org/rust-binary-org-relay)
