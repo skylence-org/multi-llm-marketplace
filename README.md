@@ -39,8 +39,10 @@ plugin's manifest, not in this README.
 
 **Claude Code** (`.claude-plugin/marketplace.json`):
 
-- `core-claude`: opinionated Claude Code baseline. `/core-claude:setup` installs
-  the judge-hook rules engine, the writing-guard, and the CLAUDE.md guidelines.
+- `starter`: the Claude Code baseline. `/starter:setup` installs opt-in items
+  (judge-hook and ruleset, writing-guard, bypass posture, guidelines as
+  `~/.claude/rules/starter-*.md`); `/starter:doctor` audits it. Listed by
+  reference to XVE-BV/claude-marketplace, where the one copy lives.
 - `claudecodemonitor-hud-mod`: the HUD band above the prompt (model, effort,
   advisor, branch, context against the auto-compact window). Listed by
   reference to XVE-BV/claude-marketplace, where the one copy lives.
@@ -90,7 +92,7 @@ For install commands, use the full qualifier: `...@skylence-org/multi-llm-market
 
 ```
 /plugin marketplace add skylence-org/multi-llm-marketplace
-/plugin install core-claude@multi-llm-marketplace
+/plugin install starter@multi-llm-marketplace
 # Herdr agent org (real panes; requires herdr + HERDR_ENV=1):
 /plugin install herdr-agent-org@multi-llm-marketplace
 ```
