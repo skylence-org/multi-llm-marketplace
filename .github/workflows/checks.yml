@@ -10,17 +10,11 @@ permissions:
 
 jobs:
   # Fast and portable: pure python, no plugin runtime needed.
-  skill-drift:
-    name: soloterm role skills match their source
+  skill-parity:
+    name: herdr skill pairs parity
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: sync-skills --check
-        run: python3 tools/soloterm-skills/sync-skills.py --check
-      - name: regenerating is idempotent
-        run: |
-          python3 tools/soloterm-skills/sync-skills.py
-          git diff --exit-code
       # The claude member lives in skylence-org/rust-binary-org-relay; check out
       # the release relay-ctl pins.
       - name: herdr skill pairs parity

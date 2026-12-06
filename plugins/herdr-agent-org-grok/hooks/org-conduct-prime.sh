@@ -1,6 +1,6 @@
 #!/bin/sh
 # SessionStart(startup|resume) hook for Grok: prime the role-skill contract
-# before the first beat (soloterm #38, backported). A dispatch pointer is
+# before the first beat. A dispatch pointer is
 # prose a model can read past, and a role that never invoked its skill is not
 # running under it. Inert outside org sessions. Some Grok versions drop
 # SessionStart stdout; AGENTS.md carries the same Binding line as fallback.

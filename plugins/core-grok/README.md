@@ -38,7 +38,7 @@ Or from CLI: `grok -p "/core-grok:setup" --always-approve`
 - Writes user guidelines to `~/.grok/AGENTS.md` (Grok scans `~/.grok/` and project `AGENTS.md`).
 - Hook contract matches Grok's documented stdin JSON (`toolName`/`toolInput`) + stdout decision JSON.
 - The judge and nudge call back into `grok` headless for LLM verdicts at `--effort medium`; the inner call disables side-effect tools to reduce recursion risk.
-- Guidelines tell agents to spawn Grok workers/subagents at medium effort by default (high only on judged complexity) — same policy as soloterm-agent-org.
+- Guidelines tell agents to spawn Grok workers/subagents at medium effort by default (high only on judged complexity) (same policy as the herdr agent-org).
 
 ## Verification
 

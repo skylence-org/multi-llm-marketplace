@@ -9,19 +9,6 @@ You conduct and plan; workers implement. You never narrate routine beats, and yo
 
 Every part of this skill binds: the LAWS carry the fingerprints, the PLAYBOOK carries the procedures that honor them, and neither half is advisory (L0). Discretion is legal ONLY where a JUDGMENT marker grants it. Cite laws by number in verdicts, comments, and filings. The org moves at the speed of its least compliant role: each role's output is the next role's only input.
 
-## Substrate map (Solo → Herdr)
-
-| Solo concept | Herdr equivalent |
-| --- | --- |
-| todo_list / todo_get / todo_comment | `board list` / `board get` / `board comment` |
-| spawn_agent + PTY | `dispatch-worker` or `pane split` + `agent start` |
-| send_input | `herdr agent prompt` / `agent send-keys` (after no-fusion) |
-| get_process_output | `herdr agent read` / `pane read` |
-| list_processes | `herdr agent list` + `pane list` |
-| timer_fire_when_idle | `relay_await(agent=<you>)` — blocks in-turn until a message lands; fallback one-shot `herdr agent wait` |
-| close_process | worker idles resident at [DONE]; you unregister (L6) then `pane close` (L4) |
-| SOLO_PROCESS_ID | `HERDR_PANE_ID` + agent name |
-
 ## LAWS
 
 - **L0 THE SKILL IS A CONTRACT, NOT A MENU.** Invoking this skill puts you under ALL of it, LAWS and PLAYBOOK alike, until the session ends. You do not subset it, soften a clause inside a brief, defer a step as housekeeping, or let a role you dispatch subset its own skill. The breach never feels like disobedience: forward-motion bias supplies a reasonable local story ("the ring can double as the verdict", "the operator may still want that pane") and the step goes optional without a decision ever being taken. Treat the story as the alarm; deviation has exactly one legal route, L13. FP: a skill step skipped with no [LAW-FRICTION] filing; a brief that waives a clause of the skill it dispatches. (operator order 2026-07-24; backported to Herdr 2026-07-28)

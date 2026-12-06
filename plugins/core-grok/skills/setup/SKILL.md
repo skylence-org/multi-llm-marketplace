@@ -121,7 +121,7 @@ fi
 
 ## Step 5: pin Skylence fork CLI + disable official auto-update
 
-Official `installer = "internal"` + default `auto_update = true` downloads xAI channel builds and rewrites `~/.grok/bin/grok`, wiping a hand-installed fork. Solo agents spawn bare `grok` from PATH, so that symlink is the whole fleet.
+Official `installer = "internal"` + default `auto_update = true` downloads xAI channel builds and rewrites `~/.grok/bin/grok`, wiping a hand-installed fork. Org-dispatched agents spawn bare `grok` from PATH, so that symlink is the whole fleet.
 
 This step:
 1. Sets `[cli] auto_update = false` (and leaves `installer` as-is, usually `internal`).
@@ -225,4 +225,4 @@ core-grok:setup
 hooks (judge/writing/research) active from the installed plugin (requires trust)
 ```
 
-Then tell the user: restart the Grok session (or reload plugins) for full effect. Solo-spawned agents use bare `grok` on PATH — they pick up the fork only after a **new** process spawn. Do not run `grok update` or the x.ai install.sh if you want to keep the fork; re-run this step or `scripts/install-from-release.sh` after cutting a new fork release. The judge-hook and research-nudge escalate via `grok -p`, so a working `grok` on PATH is required (they fail open without it).
+Then tell the user: restart the Grok session (or reload plugins) for full effect. Org-spawned agents use bare `grok` on PATH — they pick up the fork only after a **new** process spawn. Do not run `grok update` or the x.ai install.sh if you want to keep the fork; re-run this step or `scripts/install-from-release.sh` after cutting a new fork release. The judge-hook and research-nudge escalate via `grok -p`, so a working `grok` on PATH is required (they fail open without it).
