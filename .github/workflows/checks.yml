@@ -23,9 +23,6 @@ jobs:
           git clone -q --depth 1 -b "v$v" https://github.com/skylence-org/rust-binary-org-relay "$RUNNER_TEMP/org-relay"
           ORG_RELAY_SRC="$RUNNER_TEMP/org-relay" sh tools/herdr-skills/check-parity.sh
 
-      - name: guidelines match XVE starter's rule files
-        run: python3 tools/sync-guidelines.py plugins/core-claude/templates/claude-md.md
-
   # The org-relay daemon is built, tested and released in
   # skylence-org/rust-binary-org-relay; relay-ctl here downloads the pinned
   # release (same file as claudecode-jev-marketplace). These are its shell suites.
@@ -37,12 +34,9 @@ jobs:
       - name: relay-ctl and nudge-deliver suites
         run: for t in herdr-plugins/org-relay/test/*.sh; do sh "$t" || exit 1; done
 
-  # macOS on purpose. The judge-hook suite is only ever verified on the platform
-  # it ships to, and it leans on BSD/GNU fallbacks (stat -f vs -c, base64 -D vs
-  # -d) that have never been exercised on Linux. Running it on ubuntu would be
-  # testing a configuration nobody uses.
-  judge-hook:
-    name: judge-hook suite
+  # Syntax gate on every shipped shell script and plugin JSON.
+  syntax:
+    name: shell and JSON syntax
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -70,14 +64,3 @@ jobs:
           for f in plugins/*/hooks/*.json plugins/*/.claude-plugin/plugin.json plugins/*/plugin.json; do
             jq -e . "$f" >/dev/null || { echo "invalid JSON: $f"; exit 1; }
           done
-
-      - name: run the suite
-        run: bash plugins/core-claude/hooks/judge-hook.test.sh
-
-      # The suite stubs the claude CLI for the escalate paths, so it needs no
-      # API key and makes no network call. If that ever stops being true this
-      # job starts costing money, which is worth noticing.
-      - name: assert the suite made no real LLM call
-        run: |
-          grep -q 'stub_claude' plugins/core-claude/hooks/judge-hook.test.sh \
-            || { echo "escalate tests no longer stub the CLI"; exit 1; }

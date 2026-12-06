@@ -7,15 +7,22 @@
   },
   "plugins": [
     {
-      "name": "core-claude",
-      "description": "Opinionated Claude Code baseline: /core-claude:setup installs the judge-hook rules engine, the writing-guard, and CLAUDE.md guidelines, with a full-bypass permission posture gated by the judge-hook. Skyline-aware judge (Bash/Write/Edit rules also bind skyline_run/create/edit), transcript-fed escalations, and /core-claude:doctor read-only install audits.",
+      "name": "starter",
       "source": {
         "source": "git-subdir",
-        "url": "skylence-org/multi-llm-marketplace",
-        "path": "plugins/core-claude",
+        "url": "XVE-BV/claude-marketplace",
+        "path": "plugins/starter",
         "ref": "main"
       },
-      "homepage": "https://github.com/skylence-org/multi-llm-marketplace"
+      "description": "Claude Code baseline: /starter:setup with opt-in items (judge-hook and full ruleset, writing-guard, bypass posture behind a live judge probe, guidelines as ~/.claude/rules/starter-*.md) and /starter:doctor. One copy, in XVE-BV/claude-marketplace.",
+      "homepage": "https://github.com/XVE-BV/claude-marketplace",
+      "author": {
+        "name": "XVE"
+      },
+      "tags": [
+        "baseline",
+        "judge-hook"
+      ]
     },
     {
       "name": "herdr-agent-org",
